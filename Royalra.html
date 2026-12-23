@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="راس‌گیر">
+<title>راس‌گیر چک</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ================= طراحی کاملاً فلت و تیره بدون سایه و گرادیان ================= */
+  :root {
+    --bg: #141619;
+    --surface: #1c2026;
+    --surface-2: #242931;
+    --border: #2c323b;
+    --text: #f3f4f6;
+    --muted: #9aa3b2;
+    --emerald: #087f5b;
+    --green: #7cd93c;
+    --orange: #f59e0b;
+    --cyan: #38bdf8;
+    --red: #e85d22;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.7 Vazirmatn, Tahoma, sans-serif;
+    overflow-x: hidden;
+  }
+
+  main {
+    max-width: 560px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    background: var(--bg);
+    padding: env(safe-area-inset-top, 0) 0 calc(140px + env(safe-area-inset-bottom, 0px));
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+
+  button, input {
+    font: inherit;
+    border: 0;
+    background: none;
+    color: inherit;
+    min-height: 44px;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input {
+    -webkit-user-select: text;
+    user-select: text;
+    cursor: text;
+  }
+
+  /* ================= هدر ================= */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  header input {
+    flex: 1;
+    min-width: 0;
+    border-bottom: 2px solid var(--border);
+    font-weight: 700;
+    font-size: 18px;
+    padding: 4px 2px;
+    outline: none;
+    color: var(--text);
+  }
+
+  header input:focus {
+    border-bottom-color: var(--emerald);
+  }
+
+  header input::placeholder {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .hdr-btn {
+    padding: 0 14px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .hdr-back {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    flex: 0 0 44px;
+  }
+
+  /* ================= ردیف‌های چک فشرده و خوانا ================= */
+  .rows-wrap {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .row {
+    display: flex;
+    align-items: stretch;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    min-height: 52px;
+  }
+
+  .row b {
+    background: var(--emerald);
+    color: #fff;
+    width: 30px;
+    flex: 0 0 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .row button.cell {
+    flex: 1.3;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 10px 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    border-left: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+
+  .row button.cell.date-cell {
+    flex: 1.05;
+  }
+
+  .row button.cell.empty {
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 14px;
+  }
+
+  .row-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 6px;
+    flex: 0 0 auto;
+  }
+
+  .row button.ok,
+  .row button.del {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    margin: 0;
+    line-height: 0;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 32px;
+  }
+
+  .row button.ok svg,
+  .row button.del svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .row button.ok {
+    background: var(--emerald);
+    color: #fff;
+    border: 1px solid var(--emerald);
+  }
+
+  .row button.ok.off {
+    background: transparent;
+    border: 1px solid var(--emerald);
+    color: transparent;
+  }
+
+  .row button.del {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: #ff6b6b;
+  }
+
+  /* ================= دکمه‌های میانی و عمومی ================= */
+  .mid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 18px auto;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 0 20px;
+    min-height: 46px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .green {
+    background: var(--emerald);
+    border-color: var(--emerald);
+    color: #fff;
+  }
+
+  .pad {
+    padding: 20px 16px;
+    text-align: center;
+  }
+
+  .msg-txt {
+    color: var(--orange);
+    font-size: 14px;
+    min-height: 22px;
+    padding: 4px 16px;
+    text-align: center;
+    margin: 0;
+  }
+
+  /* ================= فوتر ثابت ================= */
+  footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: 560px;
+    margin: 0 auto;
+    z-index: 5;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  footer .sum-bar {
+    background: var(--surface);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    font-size: 14px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    border-bottom: 1px solid var(--border);
+  }
+
+  footer .sum-bar span:last-child {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  footer .calc-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 19px;
+    font-weight: 700;
+    padding: 13px 14px calc(13px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ================= صفحه نتیجه ================= */
+  .res-block {
+    padding: 10px 20px 4px;
+  }
+
+  .res-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 10px 0;
+    font-size: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .res-row:last-child {
+    border-bottom: 0;
+  }
+
+  .res-row .lbl {
+    font-weight: 700;
+  }
+
+  .res-row .val {
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .res-row .sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .c-green { color: var(--green); }
+  .c-orange { color: var(--orange); }
+  .c-cyan { color: var(--cyan); }
+  .c-red { color: var(--red); }
+  .c-home { color: #66bb4a; }
+
+  .rate-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .round {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: #fff;
+  }
+
+  .round.plus { background: var(--emerald); }
+  .round.minus { background: #f08a1d; }
+
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 14px 16px;
+  }
+
+  .tools button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 14px 8px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .saved-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .saved-row button.load-btn {
+    flex: 1;
+    text-align: right;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .saved-row button.drop-btn {
+    color: #ff6b6b;
+    padding: 0 12px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    min-height: 36px;
+  }
+
+  #receipt { display: none; }
+
+  /* ================= مودال‌ها و کیپد ================= */
+  #m:not(:empty) {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 20;
+  }
+
+  .dlg {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 340px;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .pads {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    direction: ltr;
+    background: var(--border);
+    border-top: 1px solid var(--border);
+  }
+
+  .pads button {
+    background: var(--surface-2);
+    color: var(--text);
+    min-height: 54px;
+    font-size: 21px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pads button:active,
+  .pads button.press {
+    background: var(--emerald);
+    color: #fff;
+  }
+
+  .acts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border-top: 1px solid var(--border);
+  }
+
+  .acts button {
+    min-height: 52px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .acts button.btn-yes {
+    background: var(--emerald);
+    color: #fff;
+  }
+
+  .acts button.btn-no {
+    background: var(--surface);
+    color: #ff6b6b;
+  }
+
+  .wheels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    position: relative;
+    margin: 8px 12px;
+  }
+
+  .wheels:before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 44px;
+    height: 44px;
+    border: 1px solid var(--emerald);
+    border-radius: 10px;
+    pointer-events: none;
+  }
+
+  .wheel {
+    height: 132px;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    position: relative;
+    padding: 44px 0 0;
+    scrollbar-width: none;
+  }
+
+  .wheel::-webkit-scrollbar { display: none; }
+
+  .wheel button {
+    display: block;
+    width: 100%;
+    height: 44px;
+    scroll-snap-align: center;
+    scroll-snap-stop: normal;
+    color: var(--text);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wheel:after {
+    content: "";
+    display: block;
+    height: 44px;
+  }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    main, footer, #m { display: none !important; }
+    #receipt { display: block; padding: 20px; color: #000; direction: rtl; }
+    td, th { border: 1px solid #999; padding: 6px 10px; text-align: center; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 14px; }
+  }
+</style>
+</head>
+<body>
+<main id="v"></main>
+<div id="m"></div>
+<div id="receipt"></div>
+<script>
+const KEY = 'rasgir-v1';
+const $ = id => document.getElementById(id);
+const en = s => String(s).replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+const pd = s => String(s).replace(/\d/g, c => '۰۱۲۳۴۵۶۷۸۹'[c]);
+const num = s => +en(s).replace(/\D/g, '') || 0;
+const fa = n => Math.round(n).toLocaleString('fa-IR');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// محاسبات تقویم جلالی
+function dn(y, m, d) {
+  y += 1595;
+  return -355668 + 365 * y + Math.floor(y / 33) * 8 + Math.floor((y % 33 + 3) / 4) + d + (m < 7 ? (m - 1) * 31 : (m - 7) * 30 + 186);
+}
+function parse(s) {
+  const t = en(s).replace(/\D/g, '');
+  if (t.length != 8) return null;
+  const y = +t.slice(0, 4), m = +t.slice(4, 6), d = +t.slice(6);
+  return y > 1300 && y < 1500 && m > 0 && m < 13 && d > 0 && d <= (m < 7 ? 31 : m < 12 ? 30 : dn(y + 1, 1, 1) - dn(y, 12, 1)) ? dn(y, m, d) : null;
+}
+function date(n) {
+  let y = 1350, m = 1;
+  while (dn(y + 1, 1, 1) <= n) y++;
+  while (m < 12 && dn(y, m + 1, 1) <= n) m++;
+  return pd(y + '/' + String(m).padStart(2, '0') + '/' + String(n - dn(y, m, 1) + 1).padStart(2, '0'));
+}
+const today = (() => {
+  const p = new Intl.DateTimeFormat('en-US-u-ca-persian', {year:'numeric', month:'numeric', day:'numeric'}).formatToParts(new Date());
+  const g = t => parseInt(p.find(x => x.type == t).value);
+  return date(dn(g('year'), g('month'), g('day')));
+})();
+
+const fresh = () => ({id: Date.now(), name: '', rows: [{a: '', d: ''}], base: today, rate: 7});
+let cur = fresh(), saved = [], page = 'list', msg = '';
+try { saved = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); return true; } catch (e) { return false; } };
+
+const filled = () => cur.rows.filter(r => (r.a || r.d) && !r.off);
+const sum = () => filled().reduce((s, r) => s + num(r.a), 0);
+function result() {
+  const b = parse(cur.base), t = sum();
+  const days = Math.ceil(filled().reduce((s, r) => s + num(r.a) * (parse(r.d) - b), 0) / t - 1e-9);
+  const int = t * cur.rate / 100 * days / 30;
+  return {t, days, due: date(b + days), int, net: t - int, n: filled().length};
+}
+const lines = r => [
+  ['نام گروه', cur.name || '—'],
+  ['تعداد چک‌ها', fa(r.n) + ' فقره'],
+  ['جمع مبلغ', fa(r.t) + ' ریال'],
+  ['تاریخ مرجع', cur.base],
+  ['رأس به روز', fa(r.days) + ' روز'],
+  ['معادل تاریخ', r.due],
+  ['درصد بهره ماهانه', cur.rate.toLocaleString('fa-IR')],
+  ['بهره', fa(r.int) + ' ریال'],
+  ['کسر بهره از مبلغ کل', fa(r.net) + ' ریال']
+];
+
+// آیکون‌های SVG فلت بدون کادر تزئینی
+const ICO = {
+  back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  check: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>',
+  del: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  minus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+  home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#66bb4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  share: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+  save: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
+  help: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>',
+  undo: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h11a5 5 0 0 1 0 10h-2"/><path d="M7 6l-4 4 4 4"/></svg>',
+  bksp: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 6H9l-6 6 6 6h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/></svg>'
+};
+
+function draw() {
+  const v = $('v');
+  const head = `<header>${page == 'list'
+    ? `<input id="name" aria-label="نام گروه" placeholder="نام مشتری / گروه" value="${esc(cur.name)}"><button class="hdr-btn" data-go="saved">ذخیره‌شده‌ها</button>`
+    : `<button class="hdr-back" data-go="back" aria-label="بازگشت">${ICO.back}</button><input id="name" aria-label="نام گروه" placeholder="نام مشتری / گروه" value="${esc(cur.name)}">`
+  }</header>`;
+
+  if (page == 'list') {
+    v.innerHTML = head + `<div class="rows-wrap">` +
+      cur.rows.map((r, i) => `
+        <div class="row" id="r${i}">
+          <b>${fa(i + 1)}</b>
+          <button class="cell ${r.a ? '' : 'empty'}" data-amt="${i}">${r.a || 'مبلغ چک'}</button>
+          <button class="cell date-cell ${r.d ? '' : 'empty'}" data-date="${i}">${r.d || 'تاریخ چک'}</button>
+          <div class="row-actions">
+            <button class="ok ${r.off ? 'off' : ''}" data-ok="${i}" aria-label="در محاسبه">${r.off ? '' : ICO.check}</button>
+            <button class="del" data-rm="${i}" aria-label="حذف">${ICO.del}</button>
+          </div>
+        </div>
+      `).join('') +
+      `</div>
+      <button class="mid" data-add="1">${ICO.plus}<span>اضافه کردن</span></button>
+      <p class="msg-txt">${msg}</p>
+      <footer>
+        <div class="sum-bar">
+          <span>${fa(cur.rows.filter(r => !r.off).length)} از ${fa(cur.rows.length)}</span>
+          <span id="sum">جمع: ${fa(sum())}</span>
+        </div>
+        <button class="calc-btn" data-go="base">${ICO.back}<span>محاسبه</span></button>
+      </footer>`;
+  }
+
+  if (page == 'base') {
+    v.innerHTML = head + `
+      <div class="pad">
+        <p style="color:#f59e0b;font-size:17px;margin-top:28px">تاریخ مرجع را مشخص نمایید:</p>
+        <p style="color:#7cd93c;font-size:36px;font-weight:700;font-variant-numeric:tabular-nums;margin:38px 0">${cur.base}</p>
+        <button class="mid green" data-edit="1">تغییر</button>
+        <p class="msg-txt">${msg}</p>
+      </div>
+      <footer>
+        <button class="calc-btn" data-go="res">${ICO.back}<span>محاسبه</span></button>
+      </footer>`;
+  }
+
+  if (page == 'res') {
+    const r = result();
+    v.innerHTML = `
+      <header style="justify-content:flex-start">
+        <button class="hdr-back" data-go="back" aria-label="بازگشت">${ICO.back}</button>
+      </header>
+      <div class="res-block">
+        ${cur.name ? `<div class="res-row"><span class="lbl">نام گروه:</span><span class="val">${esc(cur.name)}</span></div>` : ''}
+        <div class="res-row"><span class="lbl">تعداد چک ها:</span><span class="val">${fa(r.n)} فقره</span></div>
+        <div class="res-row"><span class="lbl c-green">جمع مبلغ:</span><span class="val">${fa(r.t)} ریال</span></div>
+        <div class="res-row">
+          <span class="lbl c-orange">رأس به روز:</span>
+          <div style="text-align:left">
+            <span class="val">${fa(r.days)} روز</span>
+            <span class="sub c-cyan">معادل: ${r.due}</span>
+          </div>
+        </div>
+        <div class="res-row" style="align-items:center">
+          <span class="lbl c-green">درصد بهره:</span>
+          <span class="rate-ctrl">
+            <button class="round plus" data-rate="0.1" aria-label="افزایش">${ICO.plus}</button>
+            <span style="min-width:40px;text-align:center">${cur.rate.toLocaleString('fa-IR', {minimumFractionDigits: 1, maximumFractionDigits: 1})}</span>
+            <button class="round minus" data-rate="-0.1" aria-label="کاهش">${ICO.minus}</button>
+          </span>
+        </div>
+        <div class="res-row"><span class="lbl c-orange">بهره:</span><span class="val">${fa(r.int)} ریال</span></div>
+        <div class="res-row"><span class="lbl c-red">کسر بهره از مبلغ کل:</span><span class="val">${fa(r.net)} ریال</span></div>
+      </div>
+      <button class="mid c-home" data-go="home" style="border-color:var(--emerald)">${ICO.home}<span>صفحه نخست</span></button>
+      <div class="tools">
+        <button data-share="1">${ICO.share}<span>اشتراک گذاری</span></button>
+        <button data-save="1">${ICO.save}<span>ذخیره</span></button>
+      </div>
+      <p class="msg-txt" style="color:var(--green)">${msg}</p>
+      <div style="display:flex;justify-content:flex-start;padding:0 16px">
+        <button class="mid" data-go="formula" style="margin:6px 0;font-size:15px">${ICO.help}<span>فرمول محاسبه</span></button>
+      </div>`;
+  }
+
+  if (page == 'formula') {
+    v.innerHTML = head + `
+      <div class="pad" style="text-align:right;line-height:2.1">
+        <p><b>رأس به روز</b> = مجموع (مبلغ هر چک × فاصله روز تا تاریخ مرجع) ÷ جمع مبلغ<br><span style="color:var(--muted);font-size:14px">(رو به بالا گرد می‌شود)</span></p>
+        <p><b>بهره</b> = جمع مبلغ × درصد ماهانه × (رأس به روز ÷ ۳۰)</p>
+      </div>`;
+  }
+
+  if (page == 'saved') {
+    v.innerHTML = head + (saved.map((s, i) => `
+      <div class="saved-row">
+        <button class="load-btn" data-load="${i}">${esc(s.name || 'بدون نام')} — ${fa(s.rows.length)} چک</button>
+        <button class="drop-btn" data-drop="${i}">${msg === 'd' + i ? 'تأیید حذف' : 'حذف'}</button>
+      </div>
+    `).join('') || '<p class="pad" style="color:var(--muted)">هنوز چیزی ذخیره نشده است.</p>');
+  }
+}
+
+document.addEventListener('input', e => {
+  if (e.target.id == 'name') cur.name = e.target.value;
+});
+
+const MN = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+let K = null;
+// دکمه تأیید سمت راست و انصراف سمت چپ در چیدمان RTL
+const acts = '<div class="acts"><button class="btn-yes" data-x="yes">تأیید</button><button class="btn-no" data-x="no">انصراف</button></div>';
+const close = () => { K = null; $('m').innerHTML = ''; };
+
+function keypad(i) {
+  K = {i, v: String(num(cur.rows[i].a) || '')};
+  $('m').innerHTML = `
+    <div class="dlg">
+      <p id="kv" style="font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin:14px 10px 2px"></p>
+      <small style="color:var(--muted);display:block;margin-bottom:10px">ریال</small>
+      <div class="pads">${[7,8,9,4,5,6,1,2,3,'c',0,'b'].map(k => `<button data-key="${k}" aria-label="${k==='c'?'پاک کردن':k==='b'?'حذف رقم':k}">${k === 'c' ? ICO.undo : k === 'b' ? ICO.bksp : fa(k)}</button>`).join('')}</div>
+      ${acts}
+    </div>`;
+  show();
+}
+const show = () => $('kv').textContent = fa(+K.v);
+const ymd = () => en(date(K.n)).split('/').map(Number);
+
+function picker(i) {
+  const n = parse(i < 0 ? cur.base : cur.rows[i].d) ?? parse(today);
+  K = {i, n, date: true};
+  $('m').innerHTML = `
+    <div class="dlg">
+      <p style="margin:12px 0 4px"><b>${i < 0 ? 'تاریخ مرجع' : 'تاریخ چک'}</b><br><small style="color:var(--muted)">تاریخ را انتخاب کنید</small></p>
+      <div class="wheels">${['d','m','y'].map(w => `<div class="wheel" id="w${w}"></div>`).join('')}</div>
+      <button data-x="today" style="color:var(--green);font-weight:700;margin:2px 0">« تاریخ امروز</button>
+      ${acts}
+    </div>`;
+  const [y, m, d] = ymd();
+  const fill = (id, list) => { $(id).innerHTML = list.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join(''); };
+  const r = (a, b) => Array.from({length: b - a + 1}, (_, k) => a + k);
+  fill('wd', r(1, 31).map(v => [v, fa(v)]));
+  fill('wm', r(1, 12).map(v => [v, MN[v - 1]]));
+  fill('wy', r(1395, 1420).map(v => [v, pd(v)]));
+  $('wd').scrollTop = (d - 1) * 44;
+  $('wm').scrollTop = (m - 1) * 44;
+  $('wy').scrollTop = (y - 1395) * 44;
+}
+const wheel = id => {
+  const w = $(id);
+  const k = Math.max(0, Math.min(w.children.length - 1, Math.round(w.scrollTop / 44)));
+  return +w.children[k].dataset.v;
+};
+
+function shareText() {
+  const r = result(), n = parse(r.due), [y, m, d] = en(r.due).split('/').map(Number);
+  const wd = ['چهارشنبه','پنج‌شنبه','جمعه','شنبه','یکشنبه','دوشنبه','سه‌شنبه'][(((n - dn(1405, 10, 2)) % 7) + 7) % 7];
+  const rateStr = Number.isInteger(cur.rate) ? fa(cur.rate) : cur.rate.toLocaleString('fa-IR');
+  let text = [
+    `تعداد چک ها: ${fa(r.n)} فقره`,
+    `جمع کل: ${fa(r.t)} ریال`,
+    `رأس: ${fa(Math.abs(r.days))} روز ${r.days < 0 ? 'قبل' : 'بعد'} : ${wd} ${fa(d)} ${MN[m - 1]} ${pd(y)}`,
+    `مبدأ رأس: ${cur.base}`,
+    `درصد بهره: ${rateStr} ٪`,
+    `مبلغ بهره: ${fa(r.int)} ریال`,
+    `جمع منهای بهره: ${fa(r.net)} ریال`
+  ].join('\n');
+  text += '\n\nلیست چک ها:\n' + filled().map((c, i) => `${fa(i + 1)} - مبلغ: ${c.a} ریال\nتاریخ چک: ${c.d}`).join('\n');
+  return text;
+}
+
+function toast(t) {
+  const el = document.createElement('div');
+  el.textContent = t;
+  el.setAttribute('role', 'status');
+  el.style.cssText = 'position:fixed;left:16px;right:16px;top:40%;z-index:40;background:#087f5b;color:#fff;padding:14px 16px;border-radius:12px;text-align:center;font-weight:700';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2400);
+}
+
+function copyText(text) {
+  const ok = () => toast('متن کپی شد.'), no = () => toast('کپی نشد.');
+  const t = document.createElement('textarea');
+  t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+  document.body.appendChild(t); t.focus(); t.select(); t.setSelectionRange(0, text.length);
+  let done = false; try { done = document.execCommand('copy'); } catch (e) {} t.remove();
+  if (done) ok();
+  else if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, no);
+  else no();
+}
+
+function modal(d, event) {
+  if (d.key !== undefined) {
+    K.v = d.key == 'c' ? '' : d.key == 'b' ? K.v.slice(0, -1) : (K.v + d.key).replace(/^0+/, '').slice(0, 13);
+    show();
+  } else if (d.v) {
+    const w = event.target.closest('.wheel');
+    w.scrollTo({top: [...w.children].indexOf(event.target.closest('button')) * 44, behavior: 'smooth'});
+  } else if (d.x == 'today') {
+    const i = K.i, old = i < 0 ? cur.base : cur.rows[i].d;
+    if (i < 0) cur.base = today; else cur.rows[i].d = today;
+    picker(i);
+    if (i < 0) cur.base = old; else cur.rows[i].d = old;
+  } else if (d.x == 'no') {
+    close();
+  } else if (d.x == 'yes') {
+    const i = K.i;
+    if (K.date) {
+      const y = wheel('wy'), m = wheel('wm');
+      const max = m < 7 ? 31 : m < 12 ? 30 : dn(y + 1, 1, 1) - dn(y, 12, 1);
+      const v = date(dn(y, m, Math.min(wheel('wd'), max)));
+      if (i < 0) cur.base = v; else cur.rows[i].d = v;
+      close(); draw();
+    } else {
+      const n = +K.v;
+      cur.rows[i].a = n ? fa(n) : '';
+      close(); draw();
+      if (n && !cur.rows[i].d) picker(i);
+    }
+  }
+}
+
+// واکنش سریع کیپد عددی با pointerdown و جلوگیری از اجرای تکراری click
+let lastKeyPointer = 0;
+document.addEventListener('pointerdown', e => {
+  const btn = e.target.closest('#m .pads button[data-key]');
+  if (!btn || !K) return;
+  e.preventDefault();
+  lastKeyPointer = Date.now();
+  btn.classList.add('press');
+  setTimeout(() => btn.classList.remove('press'), 140);
+  modal(btn.dataset, e);
+});
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  const d = btn?.dataset;
+  if (!d) return;
+  if (d.key !== undefined && Date.now() - lastKeyPointer < 450) return;
+  if (K) { if (e.target.closest('#m')) modal(d, e); return; }
+
+  const old = msg; msg = '';
+  if (d.go) {
+    const g = d.go;
+    if (g == 'base') {
+      const l = filled();
+      if (!l.length || !l.every(r => num(r.a) && parse(r.d) != null)) msg = 'مبلغ و تاریخ همه چک‌ها را کامل وارد کنید.';
+      else page = g;
+    } else if (g == 'res') {
+      if (parse(cur.base) == null) msg = 'تاریخ مرجع درست نیست.';
+      else page = g;
+    } else if (g == 'back') {
+      page = {base: 'list', res: 'base', formula: 'res'}[page] || 'list';
+    } else if (g == 'home') {
+      cur = fresh(); page = 'list';
+    } else page = g;
+  } else if (d.add) {
+    cur.rows.push({a: '', d: ''}); draw(); keypad(cur.rows.length - 1); return;
+  } else if (d.amt) {
+    keypad(+d.amt); return;
+  } else if (d.date) {
+    picker(+d.date); return;
+  } else if (d.ok) {
+    const r = cur.rows[d.ok]; r.off = !r.off;
+  } else if (d.rm) {
+    cur.rows.splice(+d.rm, 1);
+    if (!cur.rows.length) cur.rows = [{a: '', d: ''}];
+  } else if (d.edit) {
+    picker(-1); return;
+  } else if (d.rate) {
+    cur.rate = Math.max(0, Math.round((cur.rate + +d.rate) * 10) / 10);
+  } else if (d.save) {
+    const copy = JSON.parse(JSON.stringify(cur)), i = saved.findIndex(s => s.id == cur.id);
+    i < 0 ? saved.unshift(copy) : saved[i] = copy;
+    msg = store() ? 'ذخیره شد.' : 'ذخیره در این مرورگر ممکن نیست.';
+  } else if (d.load) {
+    cur = JSON.parse(JSON.stringify(saved[d.load])); page = 'list';
+  } else if (d.drop) {
+    if (old === 'd' + d.drop) { saved.splice(+d.drop, 1); store(); } else msg = 'd' + d.drop;
+  } else if (d.share) {
+    copyText(shareText());
+    msg = old;
+    return;
+  } else if (d.print) {
+    $('receipt').innerHTML = `<h2>رسید رأس‌گیری چک</h2><table><tr><th>ردیف</th><th>مبلغ (ریال)</th><th>تاریخ</th></tr>${filled().map((r, i) => `<tr><td>${fa(i + 1)}</td><td>${r.a}</td><td>${r.d}</td></tr>`).join('')}</table>${lines(result()).map(x => `<p>${x[0]}: ${esc(x[1])}</p>`).join('')}`;
+    window.print(); return;
+  }
+  draw();
+});
+
+// جلوگیری از زوم دبل‌تپ روی موبایل
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 280) e.preventDefault();
+  lastTouchEnd = now;
+}, {passive: false});
+
+draw();
+</script>
+</body>
+</html>
